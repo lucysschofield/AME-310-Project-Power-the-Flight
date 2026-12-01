@@ -1,0 +1,82 @@
+{
+  "checks": [
+    {
+      "Check": "Device energy balances",
+      "Status": "PASS",
+      "Details": "Maximum residual 9.095e-13 kW"
+    },
+    {
+      "Check": "Hand calculation agreement",
+      "Status": "PASS",
+      "Details": "Maximum relative difference 0.000e+00%"
+    },
+    {
+      "Check": "Isentropic / ideal Brayton limit",
+      "Status": "PASS",
+      "Details": "eta_c=1.000000, eta_t=1.000000, eta=0.482053"
+    },
+    {
+      "Check": "Air mass conservation",
+      "Status": "PASS",
+      "Details": "All device air mass flows equal"
+    },
+    {
+      "Check": "Flight fuel-energy balance",
+      "Status": "PASS",
+      "Details": "Relative energy mismatch 6.727e-13%"
+    },
+    {
+      "Check": "Time-step stability",
+      "Status": "PASS",
+      "Details": "Fuel spread across 5-120 s steps 0.009%"
+    },
+    {
+      "Check": "Expected parameter trends",
+      "Status": "PASS",
+      "Details": "Power rises with T3/airflow and falls with altitude-density-corrected airflow; efficiency trends remain physical"
+    },
+    {
+      "Check": "Ideal-vs-real BSFC direction",
+      "Status": "PASS",
+      "Details": "Ideal BSFC 0.209; real reference 0.304-0.395"
+    }
+  ],
+  "max_device_residuals_kW": {
+    "compressor": 0.0,
+    "combustor": 0.0,
+    "turbine": 0.0,
+    "overall": 9.094947017729282e-13
+  },
+  "hand_calculation": {
+    "T2_K": 588.7941027004777,
+    "W_c_kW": -3021.4732321398005,
+    "Qdot_in_kW": 8152.619267860198,
+    "T4_K": 770.6705730996961,
+    "W_t_kW": 6324.760740348054,
+    "W_net_kW": 3303.2875082082537,
+    "eta_th": 0.4051811325509453
+  },
+  "isentropic_ideal": 0.4820525320768788,
+  "timestep_fuel_kg": [
+    [
+      5,
+      559.3413792355745
+    ],
+    [
+      15,
+      559.3406838588289
+    ],
+    [
+      30,
+      559.3383561757532
+    ],
+    [
+      60,
+      559.3290765956344
+    ],
+    [
+      120,
+      559.2920227289269
+    ]
+  ]
+}

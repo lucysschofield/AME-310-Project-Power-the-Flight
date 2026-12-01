@@ -1,0 +1,9 @@
+Check,Status,Details
+Device energy balances,PASS,Maximum residual 9.095e-13 kW
+Hand calculation agreement,PASS,Maximum relative difference 0.000e+00%
+Isentropic / ideal Brayton limit,PASS,"eta_c=1.000000, eta_t=1.000000, eta=0.482053"
+Air mass conservation,PASS,All device air mass flows equal
+Flight fuel-energy balance,PASS,Relative energy mismatch 6.727e-13%
+Time-step stability,PASS,Fuel spread across 5-120 s steps 0.009%
+Expected parameter trends,PASS,Power rises with T3/airflow and falls with altitude-density-corrected airflow; efficiency trends remain physical
+Ideal-vs-real BSFC direction,PASS,Ideal BSFC 0.209; real reference 0.304-0.395

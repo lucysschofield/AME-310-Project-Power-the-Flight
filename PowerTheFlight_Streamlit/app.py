@@ -72,7 +72,7 @@ def init_state() -> None:
     defaults = {"screen":"menu", "completed_missions":[], "selected_mission":None,
                 "flight_result":None, "route":None, "aircraft":None, "flight_segments":[],
                 "flight_running":False, "flight_cursor":0, "flight_speed":60, "flight_saved_design":None,
-                "flight_playback_time_s":0.0, "flight_last_wall_s":None, "flight_feedback":None}
+                "flight_playback_time_s":0.0, "flight_last_wall_s":None, "flight_feedback":None,                 "cycle_tutorial_complete":False}
     for key, value in defaults.items():
         if key not in st.session_state: st.session_state[key] = value
 
@@ -125,8 +125,8 @@ def cycle_schematic(cycle: dict, title: str = "COMPRESSOR  →  COMBUSTOR  →  
                                  textposition="top center",marker=dict(size=8,color=CYAN),showlegend=False,
                                  hovertemplate=f"State {num}<br>T={t:.2f} K<br>P={p:.2f} kPa<extra></extra>"))
     fig.update_layout(title=dict(text=title,x=.02,font=dict(size=13,color=CYAN)),showlegend=False)
-    fig.update_xaxes(visible=False,range=[-.25,9.25]); fig.update_yaxes(visible=False,range=[0,4.35])
-    return chart_style(fig,245)
+    fig.update_xaxes(visible=False,range=[-.25,9.25]); fig.update_yaxes(visible=False,range=[0,4.75])
+    return chart_style(fig,315)
 
 
 def ts_chart(cycle: dict) -> go.Figure:
@@ -160,7 +160,7 @@ def render_about() -> None:
     header("MODEL SCOPE AND ASSUMPTIONS","ABOUT / ASSUMPTIONS")
     st.markdown("""
 ### ENGINE CYCLE
-- Open Brayton-style engine with compressor, constant-pressure combustor, and turbine on one shaft.
+- Think of this as a three-step air path: the compressor squeezes air and raises its pressure; the combustor burns fuel to heat that pressurized air; the turbine expands hot gas and takes out work. The order matters because compressed air is needed for heat addition, and the turbine must receive hot, high-pressure gas to produce shaft work.
 - Air is an ideal gas with constant `cp = 1.005 kJ/(kg K)`, `k = 1.4`, and `R = 0.287 kJ/(kg K)`.
 - Compressor and turbine use polytropic temperature-pressure relations; `n_t = 2k - n_c` is the model's mirrored-quality assumption.
 - Combustor pressure loss is neglected (`P3 = P2`); exhaust returns to ambient (`P4 = P1`). Fuel mass is neglected in air balances.
@@ -176,6 +176,24 @@ def render_about() -> None:
 - Turbine inlet temperature above 1,400 K is flagged. This is a teaching model, not certified aircraft performance software.
 """)
 
+    render_cycle_order_game("about")
+
+def render_cycle_order_game(prefix: str) -> None:
+    """Teach the cycle order: compressor, heat addition, then turbine work."""
+    st.markdown("#### Put the engine parts in the order air encounters them")
+    options = ["Compressor", "Combustor", "Turbine"]
+    cols = st.columns(3)
+    selected = [col.selectbox(f"Step {i}", options, key=f"{prefix}_cycle_{i}") for i, col in enumerate(cols, 1)]
+    if st.button("CHECK COMPONENT ORDER", key=f"{prefix}_cycle_check", width="stretch"):
+        st.session_state[f"{prefix}_cycle_checked"] = selected == options
+    if st.session_state.get(f"{prefix}_cycle_checked", False):
+        st.session_state.cycle_tutorial_complete = True
+        st.success("Correct: Compressor → Combustor → Turbine.")
+        st.write("The compressor raises air pressure first. The combustor adds heat to this pressurized air. The turbine then expands the hot, pressurized gas to make shaft work that turns the compressor and propeller.")
+        if prefix == "mission" and st.button("CONTINUE TO MISSION LIST", key="mission_cycle_continue", width="stretch"):
+            st.rerun()
+    elif f"{prefix}_cycle_checked" in st.session_state:
+        st.error("Follow the flow: compress air before burning fuel, then let the turbine extract work from the hot gas.")
 
 def render_tour() -> None:
     header("QUICK TOUR","START HERE")
@@ -278,8 +296,8 @@ def custom_point(label: str, default_lat: float, default_lon: float, key: str) -
 
 def render_missions() -> None:
     header("MISSION MODE","BRIEFING / ENGINEERING CHALLENGES")
-    progress=set(st.session_state.completed_missions)
-    all_missions=missions()
+    if not st.session_state.cycle_tutorial_complete: st.info("Complete the cycle-order tutorial before Mission 1."); render_cycle_order_game("mission"); return
+    progress=set(st.session_state.completed_missions); all_missions=missions()
     for m in all_missions:
         unlocked=(m["id"]==1 or m["id"]-1 in progress)
         with st.container(border=True):
